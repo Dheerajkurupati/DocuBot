@@ -1,13 +1,15 @@
+import os
 from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_ollama import OllamaEmbeddings, OllamaLLM
 from langchain_community.vectorstores import Chroma
+from langchain_groq import ChatGroq
+from langchain_huggingface import HuggingFaceEmbeddings
 
 CHROMA_PATH = "chroma_db"
 
-embeddings = OllamaEmbeddings(
-    model="nomic-embed-text",
-    base_url="http://localhost:11434"
+embeddings = HuggingFaceEmbeddings(
+    model_name="nomic-ai/nomic-embed-text-v1",
+    model_kwargs={"trust_remote_code": True}
 )
 
 
@@ -50,8 +52,11 @@ def query_rag(doc_id: str, question: str) -> dict:
         "Answer:"
     )
 
-    llm = OllamaLLM(model="phi3", base_url="http://localhost:11434", num_predict=512)
-    answer = llm.invoke(prompt)
+    llm = ChatGroq(
+        model="llama-3.3-70b-versatile",
+        api_key=os.getenv("GROQ_API_KEY")
+    )
+    answer = llm.invoke(prompt).content
 
     return {
         "answer": answer,
